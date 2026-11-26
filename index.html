@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الطارق للتعليم الثانوي والبكالوريا — أ/ محمد أشرف</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f8fafc; color: #1e293b; line-height: 1.6; }
+    .hidden-section { display: none !important; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    
+    /* Toast */
+    #toast { position: fixed; bottom: 20px; left: 20px; z-index: 1000; background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2); font-size: 14px; font-weight: 600; display: none; }
+    
+    /* Header */
+    header { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 40; }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; max-width: 1200px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 12px; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
+    .brand-title { font-weight: 700; font-size: 17px; color: #0f172a; }
+    .brand-sub { font-size: 12px; color: #64748b; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .nav-btn { padding: 8px 14px; border-radius: 8px; border: none; background: transparent; color: #334155; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .nav-btn:hover { background: #eef2ff; color: #4f46e5; }
+    .nav-btn-admin { background: #f1f5f9; color: #1e293b; }
+    .nav-btn-logout { background: #fef2f2; color: #dc2626; }
+    .nav-btn-logout:hover { background: #fee2e2; color: #b91c1c; }
+
+    /* Hero */
+    .hero { background: linear-gradient(to left, #4338ca, #2563eb); border-radius: 16px; padding: 32px; color: #fff; margin: 28px 0 36px; box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3); }
+    .hero h2 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: #e0e7ff; max-width: 700px; font-size: 16px; }
+
+    /* Filters & Section Header */
+    .section-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .section-top h3 { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .section-top p { font-size: 14px; color: #64748b; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .filter-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+
+    /* Grid & Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 24px; }
+    .card { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .card h4 { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; margin-bottom: 16px; }
+    .card-meta { font-size: 12px; color: #64748b; margin-bottom: 16px; }
+    .card-footer { padding-top: 16px; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .price span { font-size: 12px; font-weight: 400; color: #64748b; }
+
+    /* Buttons */
+    .btn { padding: 9px 18px; border-radius: 8px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: #4f46e5; color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 12px; font-size: 12px; }
+    .btn-warning { background: #fef3c7; color: #92400e; padding: 8px 12px; font-size: 12px; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .w-full { width: 100%; }
+
+    /* Forms & Auth */
+    .auth-box { max-width: 900px; margin: 40px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .auth-col { padding: 32px; }
+    .auth-col-alt { background: #f8fafc; border-right: 1px solid #e2e8f0; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-control { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; background: #fff; }
+    .form-control:focus { outline: 2px solid #4f46e5; border-color: transparent; }
+    .pass-wrap { position: relative; }
+    .pass-toggle { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #4f46e5; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .demo-note { margin-top: 16px; padding: 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 12px; color: #92400e; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .stat-label { font-size: 12px; color: #64748b; font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 800; color: #4f46e5; margin-top: 4px; }
+
+    /* Lesson list & Modal */
+    .lesson-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .lesson-item:hover { background: #eef2ff; border-color: #c7d2fe; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 16px; max-width: 600px; width: 100%; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+    .player-box { background: #0f172a; color: #fff; border-radius: 12px; padding: 28px; text-align: center; margin: 16px 0; }
+
+    /* Admin */
+    .panel-box { background: #fff; padding: 24px; border-radius: 16px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+    .admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .admin-course-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #f8fafc; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: right; }
+    th, td { padding: 12px; border: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div id="toast"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand" onclick="showSection('home')">
+        <div class="brand-logo">ط</div>
+        <div>
+          <div class="brand-title">منصة الطارق للتعليم الثانوي والبكالوريا</div>
+          <div class="brand-sub">إشراف الأستاذ / محمد أشرف</div>
+        </div>
+      </div>
+
+      <nav>
+        <button onclick="showSection('home')" class="nav-btn">الرئيسية والكورسات</button>
+        <button id="nav-auth" onclick="showSection('auth')" class="nav-btn">دخول / تسجيل طالب</button>
+        <button id="nav-student" onclick="showSection('student-dashboard')" class="nav-btn hidden-section" style="color:#4f46e5;">لوحة الطالب</button>
+        <button onclick="openAdminLogin()" class="nav-btn nav-btn-admin">لوحة تحكم المعلم</button>
+        <button id="nav-logout" onclick="logout()" class="nav-btn nav-btn-logout hidden-section">تسجيل خروج</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- الصفحة الرئيسية -->
+  <main id="section-home" class="container">
+    <section class="hero">
+      <h2>أهلاً بك في منصة الطارق التعليمية</h2>
+      <p>نظام تعليمي تفاعلي متكامل لطلاب المرحلة الثانوية ونظام البكالوريا — متابعة الدروس، الملازم والملفات، وسجلات الاشتراك بسهولة وأمان.</p>
+    </section>
+
+    <section style="margin-bottom: 48px;">
+      <div class="section-top">
+        <div>
+          <h3>الكورسات المتاحة على المنصة</h3>
+          <p>تصفح الكورسات حسب الصف أو النظام الدراسي واشترك لبدء المذاكرة فوراً</p>
+        </div>
+        <div class="filters">
+          <button onclick="filterCourses('all', this)" class="filter-btn active">جميع الصفوف</button>
+          <button onclick="filterCourses('الصف الأول الثانوي', this)" class="filter-btn">الصف الأول الثانوي</button>
+          <button onclick="filterCourses('الصف الثاني الثانوي', this)" class="filter-btn">الصف الثاني الثانوي</button>
+          <button onclick="filterCourses('الصف الثالث الثانوي', this)" class="filter-btn">الصف الثالث الثانوي</button>
+          <button onclick="filterCourses('نظام البكالوريا', this)" class="filter-btn">نظام البكالوريا</button>
+        </div>
+      </div>
+
+      <div id="courses-grid" class="grid-3"></div>
+    </section>
+  </main>
+
+  <!-- تسجيل الدخول والتسجيل الجديد -->
+  <section id="section-auth" class="hidden-section container">
+    <div class="auth-box">
+      <div class="auth-col">
+        <h3 style="font-size:20px; font-weight:700; color:#4338ca; margin-bottom:16px;">تسجيل الدخول</h3>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>رقم الهاتف المسجل</label>
+            <input type="text" id="login-phone" required class="form-control" placeholder="010xxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <div class="pass-wrap">
+              <input type="password" id="login-pass" required class="form-control">
+              <button type="button" onclick="togglePass('login-pass')" class="pass-toggle">إظهار</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">دخول إلى حسابي</button>
+        </form>
+        <div class="demo-note">
+          حساب تجريبي جاهز: الهاتف <strong>01000000001</strong> | كلمة المرور <strong>123456</strong>
+        </div>
+      </div>
+
+      <div class="auth-col auth-col-alt">
+        <h3 style="font-size:20px; font-weight:700; color:#0f172a; margin-bottom:16px;">إنشاء حساب طالب جديد</h3>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>الاسم ثلاثي</label>
+            <input type="text" id="reg-name" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label>الصف / النظام الدراسي</label>
+            <select id="reg-grade" class="form-control">
+              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+              <option value="نظام البكالوريا">نظام البكالوريا</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>رقم هاتف الطالب</label>
+            <input type="text" id="reg-phone" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label>رقم هاتف ولي الأمر</label>
+            <input type="text" id="reg-parent" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <div class="pass-wrap">
+              <input type="password" id="reg-pass" required class="form-control">
+              <button type="button" onclick="togglePass('reg-pass')" class="pass-toggle">إظهار</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success w-full">تسجيل الحساب الآن</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- لوحة تحكم الطالب -->
+  <section id="section-student-dashboard" class="hidden-section container" style="padding-top:32px; padding-bottom:48px;">
+    <div class="section-top">
+      <div>
+        <h3>مرحباً بك يا بطل، <span id="student-welcome-name" style="color:#4f46e5;"></span></h3>
+        <p>بيانات الطالب وحالة الاشتراكات (<span id="student-grade-badge" style="font-weight:700; color:#4f46e5;"></span>)</p>
+      </div>
+      <button onclick="showSection('home')" class="btn btn-primary">استكشاف كورسات إضافية</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">الكورسات المشترك بها</div>
+        <div id="stat-student-courses" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">رقم الهاتف المسجل</div>
+        <div id="stat-student-phone" class="stat-val" style="color:#1e293b; font-size:18px;">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">حالة الحساب</div>
+        <div class="stat-val" style="color:#059669; font-size:18px;">نشط ومفعل</div>
+      </div>
+    </div>
+
+    <h4 style="font-size:20px; font-weight:700; margin-bottom:16px;">كورساتي والدروس المتاحة</h4>
+    <div id="student-courses-list" class="grid-2"></div>
+  </section>
+
+  <!-- لوحة تحكم المعلم -->
+  <section id="section-admin" class="hidden-section container" style="padding-top:32px; padding-bottom:48px;">
+    <div class="section-top">
+      <div>
+        <h3>لوحة تحكم الأستاذ / محمد أشرف</h3>
+        <p>إدارة الكورسات، الحصص، ومراجعة بيانات الطلاب والاشتراكات</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button onclick="resetDemoData()" class="btn btn-warning">استعادة البيانات الافتراضية</button>
+        <button onclick="showSection('home')" class="btn btn-secondary">العودة للمنصة</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الطلاب المسجلين</div>
+        <div id="admin-stat-students" class="stat-val">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الكورسات</div>
+        <div id="admin-stat-courses" class="stat-val" style="color:#059669;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الاشتراكات النشطة</div>
+        <div id="admin-stat-subs" class="stat-val" style="color:#2563eb;">0</div>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h4 style="font-size:18px; font-weight:700; color:#4338ca; margin-bottom:16px;">+ إضافة كورس جديد للمنصة</h4>
+      <form onsubmit="handleAddCourse(event)">
+        <div class="admin-form-grid" style="margin-bottom:12px;">
+          <input type="text" id="course-title" placeholder="عنوان الكورس (مثلاً: الباب الأول - الكهربية)" required class="form-control">
+          <select id="course-grade" class="form-control">
+            <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+            <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+            <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+            <option value="نظام البكالوريا">نظام البكالوريا</option>
+          </select>
+          <input type="number" id="course-price" placeholder="سعر الاشتراك (جنيه)" required class="form-control">
+          <button type="submit" class="btn btn-primary">نشر الكورس</button>
+        </div>
+        <textarea id="course-desc" placeholder="وصف مختصر لمحتوى الكورس..." required class="form-control" rows="2"></textarea>
+      </form>
+    </div>
+
+    <div class="panel-box">
+      <h4 style="font-size:18px; font-weight:700; margin-bottom:16px;">إدارة الكورسات وإضافة الحصص والملازم</h4>
+      <div id="admin-courses-list"></div>
+    </div>
+
+    <div class="panel-box" style="overflow-x:auto;">
+      <h4 style="font-size:18px; font-weight:700; margin-bottom:16px;">سجل الطلاب والاشتراكات</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الطالب</th>
+            <th>الصف الدراسي</th>
+            <th>هاتف الطالب</th>
+            <th>هاتف ولي الأمر</th>
+            <th>الكورسات المشترك بها</th>
+          </tr>
+        </thead>
+        <tbody id="admin-students-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- نافذة عرض الحصة -->
+  <div id="lesson-modal" class="modal-overlay hidden-section">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="modal-lesson-title" style="font-size:18px; font-weight:700;"></h3>
+        <button onclick="closeLessonModal()" style="background:none; border:none; font-size:20px; font-weight:700; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <div class="player-box">
+        <p style="font-size:16px; font-weight:700; margin-bottom:8px;">مشغل الحصة التفاعلي</p>
+        <p id="modal-lesson-url" style="font-size:12px; color:#a5b4fc; word-break:break-all; margin-bottom:16px;"></p>
+        <a id="modal-lesson-link" href="#" target="_blank" class="btn btn-primary" style="text-decoration:none; display:inline-block;">فتح رابط الشرح / الملزمة في نافذة جديدة</a>
+      </div>
+      <p id="modal-lesson-notes" style="font-size:13px; color:#475569; background:#f8fafc; padding:12px; border-radius:8px;"></p>
+    </div>
+  </div>
+
+  <script>
+    const defaultCourses = [
+      {
+        id: 'c1',
+        title: 'تأسيس ومقدمة المنهج الشاملة',
+        grade: 'الصف الأول الثانوي',
+        price: 150,
+        desc: 'شرح مبسط لأهم الأساسيات مع تدريبات تفاعلية وملزمة PDF شاملة.',
+        lessons: [
+          { title: 'الحصة الأولى: المفاهيم الأساسية', url: 'https://www.youtube.com', notes: 'مراجعة القوانين الأساسية وحل 20 سؤال تطبيقي.' },
+          { title: 'ملزمة التدريبات والواجب المنزلي (PDF)', url: 'https://www.google.com', notes: 'يرجى حل الواجب قبل الحصة القادمة.' }
+        ]
+      },
+      {
+        id: 'c2',
+        title: 'الشهر الأول: شرح وتطبيقات متقدمة',
+        grade: 'الصف الثاني الثانوي',
+        price: 200,
+        desc: 'تغطية كاملة لوحدات الشهر الأول مع اختبارات دورية ومتابعة مستمرة.',
+        lessons: [
+          { title: 'الدرس الأول: شرح تفصيلي', url: 'https://www.youtube.com', notes: 'التركيز على المسائل ذات المستويات العليا.' }
+        ]
+      },
+      {
+        id: 'c3',
+        title: 'المعسكر المكثف لطلاب الثانوية العامة',
+        grade: 'الصف الثالث الثانوي',
+        price: 300,
+        desc: 'شرح المنهج بأسلوب مبسط مع حل أسئلة امتحانات الأعوام السابقة والنماذج الاسترشادية.',
+        lessons: [
+          { title: 'المحاضرة 1: الأساسيات والأفكار المحورية', url: 'https://www.youtube.com', notes: 'شامل ملخص القوانين وأفكار الربط.' },
+          { title: 'بنك الأسئلة المحلول', url: 'https://www.google.com', notes: '100 سؤال بنظام الاختيار من متعدد.' }
+        ]
+      },
+      {
+        id: 'c4',
+        title: 'مسار البكالوريا — الوحدة الأولى',
+        grade: 'نظام البكالوريا',
+        price: 250,
+        desc: 'شرح مخصص لمتطلبات نظام البكالوريا مع مهارات التحليل والتفكير النقدي.',
+        lessons: [
+          { title: 'مدخل إلى منهج البكالوريا', url: 'https://www.youtube.com', notes: 'شرح نظام التقييم وكيفية التعامل مع الأسئلة.' }
+        ]
+      }
+    ];
+
+    const defaultStudents = [
+      {
+        id: 's1',
+        name: 'أحمد محمود علي',
+        grade: 'الصف الثالث الثانوي',
+        phone: '01000000001',
+        parentPhone: '01100000001',
+        pass: '123456',
+        enrolled: ['c3']
+      }
+    ];
+
+    let courses = JSON.parse(localStorage.getItem('altariq_courses')) || defaultCourses;
+    let students = JSON.parse(localStorage.getItem('altariq_students')) || defaultStudents;
+    let currentUser = JSON.parse(localStorage.getItem('altariq_current_user')) || null;
+    let currentFilter = 'all';
+
+    function saveData() {
+      localStorage.setItem('altariq_courses', JSON.stringify(courses));
+      localStorage.setItem('altariq_students', JSON.stringify(students));
+      localStorage.setItem('altariq_current_user', JSON.stringify(currentUser));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function togglePass(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function showSection(sectionId) {
+      ['home', 'auth', 'student-dashboard', 'admin'].forEach(id => {
+        document.getElementById('section-' + id).classList.add('hidden-section');
+      });
+      document.getElementById('section-' + sectionId).classList.remove('hidden-section');
+
+      if (sectionId === 'home') renderCourses();
+      if (sectionId === 'student-dashboard') renderStudentDashboard();
+      if (sectionId === 'admin') renderAdminDashboard();
+    }
+
+    function updateNav() {
+      if (currentUser) {
+        document.getElementById('nav-auth').classList.add('hidden-section');
+        document.getElementById('nav-student').classList.remove('hidden-section');
+        document.getElementById('nav-logout').classList.remove('hidden-section');
+      } else {
+        document.getElementById('nav-auth').classList.remove('hidden-section');
+        document.getElementById('nav-student').classList.add('hidden-section');
+        document.getElementById('nav-logout').classList.add('hidden-section');
+      }
+    }
+
+    function filterCourses(grade, btn) {
+      currentFilter = grade;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCourses();
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById('courses-grid');
+      const filtered = currentFilter === 'all' ? courses : courses.filter(c => c.grade === currentFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="color:#64748b; text-align:center; padding:32px; grid-column: 1 / -1;">لا توجد كورسات متاحة حالياً لهذا الصف.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(course => {
+        const isEnrolled = currentUser && currentUser.enrolled.includes(course.id);
+        return `
+          <div class="card">
+            <div>
+              <span class="badge">${course.grade}</span>
+              <h4>${course.title}</h4>
+              <p>${course.desc}</p>
+              <div class="card-meta">عدد المحتويات والدروس: <strong>${course.lessons.length}</strong></div>
+            </div>
+            <div class="card-footer">
+              <div class="price">${course.price} <span>ج.م</span></div>
+              ${isEnrolled
+                ? `<button onclick="showSection('student-dashboard')" class="btn btn-success">دخول للكورس ✓</button>`
+                : `<button onclick="enrollCourse('${course.id}')" class="btn btn-primary">اشترك الآن</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enrollCourse(courseId) {
+      if (!currentUser) {
+        showToast('يرجى تسجيل الدخول أو إنشاء حساب طالب أولاً للاشتراك');
+        showSection('auth');
+        return;
+      }
+      if (!currentUser.enrolled.includes(courseId)) {
+        currentUser.enrolled.push(courseId);
+        const idx = students.findIndex(s => s.id === currentUser.id);
+        if (idx !== -1) students[idx] = currentUser;
+        saveData();
+        showToast('تم تفعيل اشتراكك في الكورس بنجاح!');
+        renderCourses();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('login-phone').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const user = students.find(s => s.phone === phone && s.pass === pass);
+
+      if (!user) {
+        showToast('بيانات الدخول غير صحيحة، تأكد من رقم الهاتف وكلمة المرور');
+        return;
+      }
+      currentUser = user;
+      saveData();
+      updateNav();
+      showToast('تم تسجيل الدخول بنجاح');
+      showSection('student-dashboard');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const phone = document.getElementById('reg-phone').value.trim();
+      if (students.some(s => s.phone === phone)) {
+        showToast('رقم الهاتف مسجل بالفعل، يمكنك تسجيل الدخول مباشرة');
+        return;
+      }
+      const newStudent = {
+        id: 's' + Date.now(),
+        name: document.getElementById('reg-name').value.trim(),
+        grade: document.getElementById('reg-grade').value,
+        phone: phone,
+        parentPhone: document.getElementById('reg-parent').value.trim(),
+        pass: document.getElementById('reg-pass').value.trim(),
+        enrolled: []
+      };
+      students.push(newStudent);
+      currentUser = newStudent;
+      saveData();
+      updateNav();
+      showToast('تم إنشاء حسابك بنجاح!');
+      showSection('student-dashboard');
+    }
+
+    function logout() {
+      currentUser = null;
+      saveData();
+      updateNav();
+      showToast('تم تسجيل الخروج');
+      showSection('home');
+    }
+
+    function renderStudentDashboard() {
+      if (!currentUser) return showSection('auth');
+      document.getElementById('student-welcome-name').textContent = currentUser.name;
+      document.getElementById('student-grade-badge').textContent = currentUser.grade;
+      document.getElementById('stat-student-courses').textContent = currentUser.enrolled.length;
+      document.getElementById('stat-student-phone').textContent = currentUser.phone;
+
+      const list = document.getElementById('student-courses-list');
+      const myCourses = courses.filter(c => currentUser.enrolled.includes(c.id));
+
+      if (myCourses.length === 0) {
+        list.innerHTML = '<div class="card" style="grid-column: 1 / -1; text-align:center; color:#64748b;">لم تشترك في أي كورس بعد. تصفح الكورسات المتاحة واشترك الآن!</div>';
+        return;
+      }
+
+      list.innerHTML = myCourses.map(c => `
+        <div class="card">
+          <div>
+            <span class="badge">${c.grade}</span>
+            <h4 style="margin-bottom:14px;">${c.title}</h4>
+            <div>
+              ${c.lessons.map((l, i) => `
+                <div onclick="openLessonModal('${c.id}', ${i})" class="lesson-item">
+                  <span style="font-size:14px; font-weight:600;">▶ ${l.title}</span>
+                  <span style="font-size:12px; color:#4f46e5; font-weight:700;">فتح المحتوى</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openLessonModal(courseId, lessonIndex) {
+      const course = courses.find(c => c.id === courseId);
+      const lesson = course.lessons[lessonIndex];
+      document.getElementById('modal-lesson-title').textContent = lesson.title;
+      document.getElementById('modal-lesson-url').textContent = lesson.url;
+      document.getElementById('modal-lesson-link').href = lesson.url;
+      document.getElementById('modal-lesson-notes').textContent = 'ملاحظات الأستاذ: ' + (lesson.notes || 'لا توجد ملاحظات إضافية');
+      document.getElementById('lesson-modal').classList.remove('hidden-section');
+    }
+
+    function closeLessonModal() {
+      document.getElementById('lesson-modal').classList.add('hidden-section');
+    }
+
+    function openAdminLogin() {
+      const code = prompt('أدخل رمز دخول المعلم (الرمز التجريبي: 1234):');
+      if (code === '1234') {
+        showSection('admin');
+      } else if (code !== null) {
+        showToast('رمز الدخول غير صحيح');
+      }
+    }
+
+    function renderAdminDashboard() {
+      document.getElementById('admin-stat-students').textContent = students.length;
+      document.getElementById('admin-stat-courses').textContent = courses.length;
+      const totalSubs = students.reduce((acc, s) => acc + s.enrolled.length, 0);
+      document.getElementById('admin-stat-subs').textContent = totalSubs;
+
+      document.getElementById('admin-courses-list').innerHTML = courses.map(c => `
+        <div class="admin-course-item">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div>
+              <strong>${c.title}</strong>
+              <span class="badge" style="margin:0 8px;">${c.grade}</span>
+              <span style="font-size:13px; font-weight:700; color:#059669;">${c.price} ج.م</span>
+            </div>
+            <button onclick="deleteCourse('${c.id}')" class="btn btn-danger">حذف الكورس</button>
+          </div>
+          <div style="font-size:12px; color:#475569; margin-bottom:10px;">الحصص الحالية: ${c.lessons.map(l => l.title).join(' | ') || 'لا يوجد'}</div>
+          <form onsubmit="addLesson(event, '${c.id}')" class="admin-form-grid">
+            <input type="text" id="l-title-${c.id}" placeholder="عنوان الحصة / الملزمة" required class="form-control">
+            <input type="url" id="l-url-${c.id}" placeholder="رابط الفيديو أو ملف PDF" required class="form-control">
+            <input type="text" id="l-notes-${c.id}" placeholder="ملاحظات للطالب" class="form-control">
+            <button type="submit" class="btn btn-success">+ إضافة محتوى</button>
+          </form>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-students-table').innerHTML = students.map(s => {
+        const subNames = s.enrolled.map(cid => {
+          const found = courses.find(c => c.id === cid);
+          return found ? found.title : '';
+        }).filter(Boolean).join('، ') || 'لا يوجد اشتراكات';
+
+        return `
+          <tr>
+            <td style="font-weight:600;">${s.name}</td>
+            <td>${s.grade}</td>
+            <td>${s.phone}</td>
+            <td>${s.parentPhone}</td>
+            <td style="font-size:12px; color:#4338ca; font-weight:600;">${subNames}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleAddCourse(e) {
+      e.preventDefault();
+      const newCourse = {
+        id: 'c' + Date.now(),
+        title: document.getElementById('course-title').value.trim(),
+        grade: document.getElementById('course-grade').value,
+        price: Number(document.getElementById('course-price').value),
+        desc: document.getElementById('course-desc').value.trim(),
+        lessons: []
+      };
+      courses.unshift(newCourse);
+      saveData();
+      e.target.reset();
+      showToast('تم إضافة الكورس بنجاح');
+      renderAdminDashboard();
+    }
+
+    function addLesson(e, courseId) {
+      e.preventDefault();
+      const course = courses.find(c => c.id === courseId);
+      course.lessons.push({
+        title: document.getElementById('l-title-' + courseId).value.trim(),
+        url: document.getElementById('l-url-' + courseId).value.trim(),
+        notes: document.getElementById('l-notes-' + courseId).value.trim()
+      });
+      saveData();
+      showToast('تم إضافة الحصة بنجاح');
+      renderAdminDashboard();
+    }
+
+    function deleteCourse(courseId) {
+      if (!confirm('هل أنت متأكد من حذف هذا الكورس؟')) return;
+      courses = courses.filter(c => c.id !== courseId);
+      saveData();
+      showToast('تم حذف الكورس');
+      renderAdminDashboard();
+    }
+
+    function resetDemoData() {
+      if (!confirm('سيتم مسح أي تعديلات والعودة للبيانات التجريبية الافتراضية، هل توافق؟')) return;
+      localStorage.removeItem('altariq_courses');
+      localStorage.removeItem('altariq_students');
+      localStorage.removeItem('altariq_current_user');
+      location.reload();
+    }
+
+    updateNav();
+    renderCourses();
+  </script>
+</body>
+</html>
